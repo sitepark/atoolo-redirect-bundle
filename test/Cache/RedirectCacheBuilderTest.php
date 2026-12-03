@@ -56,7 +56,7 @@ class RedirectCacheBuilderTest extends TestCase
 
     public function testBuildRoot(): void
     {
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/b')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/b')]);
 
         $this->assertSame(1, $this->builder->buildRoot($this->fixture->root));
 
@@ -66,8 +66,8 @@ class RedirectCacheBuilderTest extends TestCase
 
     public function testBuildMicrosite(): void
     {
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/main')]);
-        $this->fixture->rules('b.php', [RootFixture::rule('/a', '/micro')], '/microsite/x');
+        $this->fixture->rules([RootFixture::rule('/a', '/main')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/micro')], '/microsite/x');
 
         $this->assertSame(2, $this->builder->buildRoot($this->fixture->root));
 
@@ -78,22 +78,22 @@ class RedirectCacheBuilderTest extends TestCase
         );
     }
 
-    public function testFilesBelowTheRedirectsDirectoryAreIgnored(): void
+    public function testOtherConfigFilesAreIgnored(): void
     {
-        $this->fixture->rules('ms/x/b.php', [RootFixture::rule('/a', '/micro')]);
         mkdir($this->fixture->root . '/configs/genai', 0o775, true);
         touch($this->fixture->root . '/configs/genai/x.php');
+        touch($this->fixture->root . '/configs/redirects.php');
 
         $this->assertSame(0, $this->builder->buildRoot($this->fixture->root));
     }
 
-    public function testSourceDir(): void
+    public function testSourceFile(): void
     {
-        $this->assertSame('/c/redirects', RedirectCacheBuilder::sourceDir('/c'));
-        $this->assertSame('/c/redirects', RedirectCacheBuilder::sourceDir('/c', '/'));
+        $this->assertSame('/c/redirect-rules.php', RedirectCacheBuilder::sourceFile('/c'));
+        $this->assertSame('/c/redirect-rules.php', RedirectCacheBuilder::sourceFile('/c', '/'));
         $this->assertSame(
-            '/c/microsite/x/redirects',
-            RedirectCacheBuilder::sourceDir('/c', '/microsite/x/'),
+            '/c/microsite/x/redirect-rules.php',
+            RedirectCacheBuilder::sourceFile('/c', '/microsite/x/'),
         );
     }
 
@@ -105,12 +105,12 @@ class RedirectCacheBuilderTest extends TestCase
 
     public function testRemovedRulesEmptyTheCache(): void
     {
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/b')]);
-        $this->fixture->rules('b.php', [RootFixture::rule('/a', '/c')], '/ms');
+        $this->fixture->rules([RootFixture::rule('/a', '/b')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/c')], '/ms');
         $this->builder->buildRoot($this->fixture->root);
 
-        unlink($this->fixture->root . '/configs/redirects/a.php');
-        unlink($this->fixture->root . '/configs/ms/redirects/b.php');
+        unlink($this->fixture->root . '/configs/redirect-rules.php');
+        unlink($this->fixture->root . '/configs/ms/redirect-rules.php');
         $this->assertSame(2, $this->builder->buildRoot($this->fixture->root));
 
         $this->assertNull($this->matcher()->match('/a'));
@@ -119,9 +119,9 @@ class RedirectCacheBuilderTest extends TestCase
 
     public function testOldVersionsAreRemovedAfterGrace(): void
     {
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/b')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/b')]);
         $this->builder->buildRoot($this->fixture->root);
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/c')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/c')]);
         $this->builder->buildRoot($this->fixture->root);
 
         $files = glob($this->store->directory('www') . '/matcher.*.php');
@@ -137,9 +137,9 @@ class RedirectCacheBuilderTest extends TestCase
             $this->registry,
             3600,
         );
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/b')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/b')]);
         $builder->buildRoot($this->fixture->root);
-        $this->fixture->rules('a.php', [RootFixture::rule('/a', '/c')]);
+        $this->fixture->rules([RootFixture::rule('/a', '/c')]);
         $builder->buildRoot($this->fixture->root);
 
         $files = glob($this->store->directory('www') . '/matcher.*.php');

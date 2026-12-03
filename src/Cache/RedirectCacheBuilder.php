@@ -13,25 +13,24 @@ use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Compiles the rule files of a channel into the cache (see CacheStore): those
- * of the main site in `<configDir>/redirects/*.php` and those of a microsite
- * in `<configDir><micrositePath>/redirects/*.php`, the place the CMS
- * publishes them to.
+ * Compiles the rule file of a channel into the cache (see CacheStore): that
+ * of the main site in `<configDir>/redirect-rules.php` and those of a
+ * microsite in `<configDir><micrositePath>/redirect-rules.php`, the place the
+ * CMS publishes them to.
  */
 class RedirectCacheBuilder
 {
-    public const REDIRECTS = '/redirects';
+    public const RULE_FILE = 'redirect-rules.php';
 
     /**
-     * The directory of the rule files of the main site (null) or of a
-     * microsite.
+     * The rule file of the main site (null) or of a microsite.
      */
-    public static function sourceDir(string $configDir, ?string $micrositePath = null): string
+    public static function sourceFile(string $configDir, ?string $micrositePath = null): string
     {
         $micrositePath = trim($micrositePath ?? '', '/');
         return $micrositePath === ''
-            ? $configDir . self::REDIRECTS
-            : $configDir . '/' . $micrositePath . self::REDIRECTS;
+            ? $configDir . '/' . self::RULE_FILE
+            : $configDir . '/' . $micrositePath . '/' . self::RULE_FILE;
     }
 
     public function __construct(
@@ -65,11 +64,11 @@ class RedirectCacheBuilder
 
         $built = 0;
         foreach ($this->micrositePaths($channel->anchor, $channel->configDir) as $micrositePath) {
-            $dir = self::sourceDir($channel->configDir, $micrositePath);
+            $file = self::sourceFile($channel->configDir, $micrositePath);
             $cacheDir = $this->cacheStore->directory($channel->anchor, $micrositePath);
 
             $hasCache = $this->cacheStore->currentVersion($cacheDir) !== null;
-            $rules = $this->ruleLoader->loadDirectory($dir);
+            $rules = is_file($file) ? $this->ruleLoader->loadFile($file) : [];
             if ($rules === [] && !$hasCache) {
                 continue;
             }
@@ -108,7 +107,7 @@ class RedirectCacheBuilder
     }
 
     /**
-     * The main site (null) and every microsite that has rule files or an
+     * The main site (null) and every microsite that has a rule file or an
      * existing cache, so that removed rules are removed from the cache too.
      *
      * @return list<string|null>
@@ -116,11 +115,8 @@ class RedirectCacheBuilder
     private function micrositePaths(string $anchor, string $configDir): array
     {
         $paths = [];
-        $suffix = self::REDIRECTS;
-        foreach ($this->findDirectories($configDir, 'php') as $relative) {
-            if (str_ends_with('/' . $relative, $suffix)) {
-                $paths[substr($relative, 0, -strlen($suffix))] = true;
-            }
+        foreach ($this->findDirectories($configDir, self::RULE_FILE) as $relative) {
+            $paths[$relative] = true;
         }
         $cacheRoot = $this->cacheStore->directory($anchor);
         foreach ($this->findDirectories($cacheRoot, CacheStore::POINTER) as $relative) {
@@ -136,8 +132,9 @@ class RedirectCacheBuilder
     }
 
     /**
-     * The sub directories (relative, without slash at both ends) below a
-     * directory that contain a file of a name or extension.
+     * The directories (relative, without slash at both ends; empty for the
+     * root itself) at or below a directory that contain a file of a name or
+     * extension.
      *
      * @return list<string>
      */

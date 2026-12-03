@@ -9,33 +9,15 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
- * Loads the redirect files `<dir>/*.php` (without sub directories). Each file
- * returns a list of arrays with the keys `source`, `type`, `target`,
- * `status` and optionally `group`. Invalid files and entries are logged and
- * skipped.
+ * Loads a redirect rule file. It returns a list of arrays with the keys
+ * `source`, `type`, `target`, `status` and optionally `group`. An invalid
+ * file or entry is logged and skipped.
  */
 class RuleLoader
 {
     public function __construct(
         private readonly LoggerInterface $logger = new NullLogger(),
     ) {}
-
-    /**
-     * @return list<RedirectRule>
-     */
-    public function loadDirectory(string $dir): array
-    {
-        $files = glob(rtrim($dir, '/') . '/*.php');
-        if ($files === false) {
-            return [];
-        }
-        sort($files);
-        $rules = [];
-        foreach ($files as $file) {
-            array_push($rules, ...$this->loadFile($file));
-        }
-        return $rules;
-    }
 
     /**
      * @return list<RedirectRule>

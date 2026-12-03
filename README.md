@@ -5,13 +5,13 @@ The rules are compiled into a Symfony `CompiledUrlMatcher`, so matching takes
 a few microseconds whether there are 1,000 or 50,000 rules (see
 `bin/benchmark.php`).
 
-## Rule files
+## Rule file
 
-The CMS publishes rule files (publication type `CONFIG`) to
-`<RESOURCE_ROOT>/configs/redirects/*.php`. Rules of a microsite live in
-`configs/<micrositePath>/redirects/*.php`, next to its other configuration
-such as `manifest.php` (e.g. `configs/microsite/x/redirects/*.php` for the
-microsite path `/microsite/x`). Each file returns a list:
+The CMS publishes one rule file per site (publication type `CONFIG`) to
+`<RESOURCE_ROOT>/configs/redirect-rules.php`. The rules of a microsite live in
+`configs/<micrositePath>/redirect-rules.php`, next to its other configuration
+such as `manifest.php` (e.g. `configs/microsite/x/redirect-rules.php` for the
+microsite path `/microsite/x`). The file returns a list:
 
 ```php
 <?php
@@ -32,7 +32,8 @@ return [
 The query string of the request is appended to the target of a redirect. The
 first of two rules with the same source wins; the duplicate is logged.
 Invalid entries are logged and skipped. The bundle does not check time
-limits: the file only contains the currently valid rules.
+limits: the file only contains the currently valid rules. Other files below
+`configs` are ignored.
 
 ## Cache
 

@@ -14,12 +14,12 @@ use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Rebuilds the cache when the CMS reports a changed redirect file.
+ * Rebuilds the cache when the CMS reports a changed redirect rule file.
  *
  * The CMS reports a file of a configuration with the publication type
  * `CONFIG` and a path below the configuration directory, e.g.
- * `/redirects/stadt.php`. A change without publication type counts if its
- * path names the configuration directory, e.g. `/configs/redirects/stadt.php`.
+ * `/redirect-rules.php`. A change without publication type counts if its
+ * path names the configuration directory, e.g. `/configs/redirect-rules.php`.
  */
 class RedirectChangeHandler implements ResourceChangeHandler
 {
@@ -39,7 +39,7 @@ class RedirectChangeHandler implements ResourceChangeHandler
             return;
         }
         $count = $this->builder->buildChannel($this->resourceChannel);
-        $this->logger->info('redirect files changed, {count} caches built', [
+        $this->logger->info('redirect rule file changed, {count} caches built', [
             'count' => $count,
             'paths' => $paths,
         ]);
@@ -67,13 +67,12 @@ class RedirectChangeHandler implements ResourceChangeHandler
     }
 
     /**
-     * Whether a path below the config directory is a rule file of the main
-     * site (`/redirects/a.php`) or of a microsite
-     * (`/<micrositePath>/redirects/a.php`).
+     * Whether a path below the config directory is the rule file of the main
+     * site (`/redirect-rules.php`) or of a microsite
+     * (`/<micrositePath>/redirect-rules.php`).
      */
     private static function isRuleFile(string $path): bool
     {
-        return '/' . basename(dirname($path)) === RedirectCacheBuilder::REDIRECTS
-            && str_ends_with($path, '.php');
+        return basename($path) === RedirectCacheBuilder::RULE_FILE;
     }
 }
