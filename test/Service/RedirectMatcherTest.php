@@ -191,8 +191,8 @@ class RedirectMatcherTest extends TestCase
 
     public function testMissingCacheWithSourceLogsError(): void
     {
-        mkdir($this->dir . '/configs/redirects', 0o775, true);
-        touch($this->dir . '/configs/redirects/a.php');
+        mkdir($this->dir . '/configs', 0o775, true);
+        touch($this->dir . '/configs/redirect-rules.php');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('error');
         $matcher = new RedirectMatcher($this->channel, $this->store, $logger);
@@ -203,8 +203,8 @@ class RedirectMatcherTest extends TestCase
 
     public function testMissingMicrositeCacheWithSourceLogsError(): void
     {
-        mkdir($this->dir . '/configs/ms/x/redirects', 0o775, true);
-        touch($this->dir . '/configs/ms/x/redirects/a.php');
+        mkdir($this->dir . '/configs/ms/x', 0o775, true);
+        touch($this->dir . '/configs/ms/x/redirect-rules.php');
         $logger = $this->createMock(LoggerInterface::class);
         $logger->expects($this->once())->method('error');
         $matcher = new RedirectMatcher($this->channel, $this->store, $logger);

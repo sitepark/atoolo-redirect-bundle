@@ -22,21 +22,20 @@ class RedirectChangeHandlerTest extends TestCase
     public static function changeProvider(): array
     {
         return [
-            'config' => [new ResourceChange('1', '/redirects/a.php', 'CONFIG'), true],
+            'config' => [new ResourceChange('1', '/redirect-rules.php', 'CONFIG'), true],
             'config microsite' => [
-                new ResourceChange('1', '/microsite/x/redirects/a.php', 'CONFIG'),
+                new ResourceChange('1', '/microsite/x/redirect-rules.php', 'CONFIG'),
                 true,
             ],
-            'config below redirects' => [new ResourceChange('1', '/redirects/ms/a.php', 'CONFIG'), false],
-            'config, no php' => [new ResourceChange('1', '/redirects/a.txt', 'CONFIG'), false],
+            'config, other file name' => [new ResourceChange('1', '/redirects/a.php', 'CONFIG'), false],
             'config elsewhere' => [new ResourceChange('1', '/genai/a.php', 'CONFIG'), false],
-            'object at that path' => [new ResourceChange('1', '/redirects/a.php', 'OBJECT'), false],
-            'untyped, config dir' => [new ResourceChange('1', '/configs/redirects/a.php'), true],
+            'object at that path' => [new ResourceChange('1', '/redirect-rules.php', 'OBJECT'), false],
+            'untyped, config dir' => [new ResourceChange('1', '/configs/redirect-rules.php'), true],
             'untyped, microsite' => [
-                new ResourceChange('1', '/configs/microsite/x/redirects/a.php'),
+                new ResourceChange('1', '/configs/microsite/x/redirect-rules.php'),
                 true,
             ],
-            'untyped, resource' => [new ResourceChange('1', '/redirects/a.php'), false],
+            'untyped, resource' => [new ResourceChange('1', '/redirect-rules.php'), false],
             'untyped, other config' => [new ResourceChange('1', '/configs/genai/a.php'), false],
         ];
     }

@@ -42,15 +42,4 @@ class RuleLoaderTest extends TestCase
 
         $this->assertSame([], (new RuleLoader($logger))->loadFile(self::DIR . '/missing.php'));
     }
-
-    public function testLoadDirectory(): void
-    {
-        $rules = (new RuleLoader())->loadDirectory(self::DIR);
-        $this->assertCount(2, $rules);
-    }
-
-    public function testLoadMissingDirectory(): void
-    {
-        $this->assertSame([], (new RuleLoader())->loadDirectory(self::DIR . '/missing'));
-    }
 }

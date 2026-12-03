@@ -118,15 +118,14 @@ class RedirectMatcher
     }
 
     /**
-     * Whether there are rule files for which the cache should exist. Without
-     * any, the bundle stays silent.
+     * Whether there is a rule file for which the cache should exist. Without
+     * one, the bundle stays silent.
      */
     private function hasSource(?string $micrositePath): bool
     {
-        $dir = RedirectCacheBuilder::sourceDir(
+        return is_file(RedirectCacheBuilder::sourceFile(
             $this->resourceChannel->configDir,
             $micrositePath,
-        );
-        return !empty(glob($dir . "/*.php"));
+        ));
     }
 }

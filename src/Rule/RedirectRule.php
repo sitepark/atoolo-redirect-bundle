@@ -7,7 +7,7 @@ namespace Atoolo\Redirect\Rule;
 use InvalidArgumentException;
 
 /**
- * One entry of a redirect file below `configs/redirects`.
+ * One entry of the redirect rule file `configs/redirect-rules.php`.
  *
  * `exact` matches one path. `prefix` matches the path itself and everything
  * below it; a `{rest}` in the target is replaced by the remaining path.
