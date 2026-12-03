@@ -9,7 +9,9 @@ a few microseconds whether there are 1,000 or 50,000 rules (see
 
 The CMS publishes rule files (publication type `CONFIG`) to
 `<RESOURCE_ROOT>/configs/redirects/*.php`. Rules of a microsite live in
-`configs/redirects/<micrositePath>/*.php`. Each file returns a list:
+`configs/<micrositePath>/redirects/*.php`, next to its other configuration
+such as `manifest.php` (e.g. `configs/microsite/x/redirects/*.php` for the
+microsite path `/microsite/x`). Each file returns a list:
 
 ```php
 <?php
@@ -53,8 +55,9 @@ The microsite is taken from the server variable `ATOOLO_MICROSITE_PATH`.
 
 The cache of a channel is rebuilt
 
-- by the worker when the CMS reports a changed file `configs/redirects/…`
-  (publication type `CONFIG`, path `/redirects/…`) and when a worker starts;
+- by the worker when the CMS reports a changed rule file (publication type
+  `CONFIG`, path `[/<micrositePath>]/redirects/<name>.php`) and when a worker
+  starts;
 - by the deployment (`deployment:deploy`, `feds:warm-up`,
   `/api/admin/warm-up`) if `atoolo/deployment-bundle` with
   `ContextAwareDeploymentExecutable` is installed. The context key

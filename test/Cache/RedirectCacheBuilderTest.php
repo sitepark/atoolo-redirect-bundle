@@ -67,12 +67,34 @@ class RedirectCacheBuilderTest extends TestCase
     public function testBuildMicrosite(): void
     {
         $this->fixture->rules('a.php', [RootFixture::rule('/a', '/main')]);
-        $this->fixture->rules('ms/x/b.php', [RootFixture::rule('/a', '/micro')]);
+        $this->fixture->rules('b.php', [RootFixture::rule('/a', '/micro')], '/microsite/x');
 
         $this->assertSame(2, $this->builder->buildRoot($this->fixture->root));
 
         $this->assertSame('/main', $this->matcher()->match('/a')?->target);
-        $this->assertSame('/micro', $this->matcher()->match('/a', '', '/ms/x')?->target);
+        $this->assertSame(
+            '/micro',
+            $this->matcher()->match('/a', '', '/microsite/x')?->target,
+        );
+    }
+
+    public function testFilesBelowTheRedirectsDirectoryAreIgnored(): void
+    {
+        $this->fixture->rules('ms/x/b.php', [RootFixture::rule('/a', '/micro')]);
+        mkdir($this->fixture->root . '/configs/genai', 0o775, true);
+        touch($this->fixture->root . '/configs/genai/x.php');
+
+        $this->assertSame(0, $this->builder->buildRoot($this->fixture->root));
+    }
+
+    public function testSourceDir(): void
+    {
+        $this->assertSame('/c/redirects', RedirectCacheBuilder::sourceDir('/c'));
+        $this->assertSame('/c/redirects', RedirectCacheBuilder::sourceDir('/c', '/'));
+        $this->assertSame(
+            '/c/microsite/x/redirects',
+            RedirectCacheBuilder::sourceDir('/c', '/microsite/x/'),
+        );
     }
 
     public function testNothingToBuildWritesNothing(): void
@@ -84,11 +106,11 @@ class RedirectCacheBuilderTest extends TestCase
     public function testRemovedRulesEmptyTheCache(): void
     {
         $this->fixture->rules('a.php', [RootFixture::rule('/a', '/b')]);
-        $this->fixture->rules('ms/b.php', [RootFixture::rule('/a', '/c')]);
+        $this->fixture->rules('b.php', [RootFixture::rule('/a', '/c')], '/ms');
         $this->builder->buildRoot($this->fixture->root);
 
         unlink($this->fixture->root . '/configs/redirects/a.php');
-        unlink($this->fixture->root . '/configs/redirects/ms/b.php');
+        unlink($this->fixture->root . '/configs/ms/redirects/b.php');
         $this->assertSame(2, $this->builder->buildRoot($this->fixture->root));
 
         $this->assertNull($this->matcher()->match('/a'));

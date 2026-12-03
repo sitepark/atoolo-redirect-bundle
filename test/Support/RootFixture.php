@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Atoolo\Redirect\Test\Support;
 
 /**
- * A temporary resource root with context.php and `configs/redirects` files.
+ * A temporary resource root with context.php and the rule files of the main
+ * site (`configs/redirects`) and of microsites (`configs/<path>/redirects`).
  */
 final class RootFixture
 {
@@ -35,9 +36,10 @@ final class RootFixture
     /**
      * @param list<array<string, string|int>> $rules
      */
-    public function rules(string $name, array $rules): void
+    public function rules(string $name, array $rules, string $micrositePath = ''): void
     {
-        $file = $this->root . '/configs/redirects/' . $name;
+        $dir = trim($micrositePath, '/');
+        $file = $this->root . '/configs/' . ($dir === '' ? '' : $dir . '/') . 'redirects/' . $name;
         if (!is_dir(dirname($file))) {
             mkdir(dirname($file), 0o775, true);
         }

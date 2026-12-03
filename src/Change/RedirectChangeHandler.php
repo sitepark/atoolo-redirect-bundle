@@ -50,7 +50,6 @@ class RedirectChangeHandler implements ResourceChangeHandler
      */
     private function changedPaths(ResourceChanges $changes): array
     {
-        $prefix = RedirectCacheBuilder::REDIRECTS . '/';
         $paths = [];
         foreach ($changes->changed as $change) {
             $path = match ($change->publicationType) {
@@ -60,10 +59,21 @@ class RedirectChangeHandler implements ResourceChangeHandler
                     : null,
                 default => null,
             };
-            if ($path !== null && str_starts_with($path, $prefix)) {
+            if ($path !== null && self::isRuleFile($path)) {
                 $paths[] = $path;
             }
         }
         return $paths;
+    }
+
+    /**
+     * Whether a path below the config directory is a rule file of the main
+     * site (`/redirects/a.php`) or of a microsite
+     * (`/<micrositePath>/redirects/a.php`).
+     */
+    private static function isRuleFile(string $path): bool
+    {
+        return '/' . basename(dirname($path)) === RedirectCacheBuilder::REDIRECTS
+            && str_ends_with($path, '.php');
     }
 }

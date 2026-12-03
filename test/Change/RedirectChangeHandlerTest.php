@@ -23,10 +23,19 @@ class RedirectChangeHandlerTest extends TestCase
     {
         return [
             'config' => [new ResourceChange('1', '/redirects/a.php', 'CONFIG'), true],
-            'config microsite' => [new ResourceChange('1', '/redirects/ms/a.php', 'CONFIG'), true],
+            'config microsite' => [
+                new ResourceChange('1', '/microsite/x/redirects/a.php', 'CONFIG'),
+                true,
+            ],
+            'config below redirects' => [new ResourceChange('1', '/redirects/ms/a.php', 'CONFIG'), false],
+            'config, no php' => [new ResourceChange('1', '/redirects/a.txt', 'CONFIG'), false],
             'config elsewhere' => [new ResourceChange('1', '/genai/a.php', 'CONFIG'), false],
             'object at that path' => [new ResourceChange('1', '/redirects/a.php', 'OBJECT'), false],
             'untyped, config dir' => [new ResourceChange('1', '/configs/redirects/a.php'), true],
+            'untyped, microsite' => [
+                new ResourceChange('1', '/configs/microsite/x/redirects/a.php'),
+                true,
+            ],
             'untyped, resource' => [new ResourceChange('1', '/redirects/a.php'), false],
             'untyped, other config' => [new ResourceChange('1', '/configs/genai/a.php'), false],
         ];
