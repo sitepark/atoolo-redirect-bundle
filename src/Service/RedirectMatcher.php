@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Atoolo\Redirect\Service;
 
 use Atoolo\Redirect\Cache\CacheStore;
+use Atoolo\Redirect\Cache\RedirectCacheBuilder;
 use Atoolo\Redirect\Compiler\RuleCompiler;
 use Atoolo\Resource\ResourceChannel;
 use Psr\Log\LoggerInterface;
@@ -122,10 +123,10 @@ class RedirectMatcher
      */
     private function hasSource(?string $micrositePath): bool
     {
-        $dir = $this->resourceChannel->configDir . '/redirects';
-        if ($micrositePath !== null) {
-            $dir .= '/' . trim($micrositePath, '/');
-        }
+        $dir = RedirectCacheBuilder::sourceDir(
+            $this->resourceChannel->configDir,
+            $micrositePath,
+        );
         return !empty(glob($dir . "/*.php"));
     }
 }

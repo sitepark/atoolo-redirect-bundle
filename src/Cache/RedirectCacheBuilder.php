@@ -13,12 +13,26 @@ use Psr\Log\NullLogger;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Compiles the rule files of a channel, `<configDir>/redirects/*.php` and one
- * directory per microsite below it, into the cache (see CacheStore).
+ * Compiles the rule files of a channel into the cache (see CacheStore): those
+ * of the main site in `<configDir>/redirects/*.php` and those of a microsite
+ * in `<configDir><micrositePath>/redirects/*.php`, the place the CMS
+ * publishes them to.
  */
 class RedirectCacheBuilder
 {
     public const REDIRECTS = '/redirects';
+
+    /**
+     * The directory of the rule files of the main site (null) or of a
+     * microsite.
+     */
+    public static function sourceDir(string $configDir, ?string $micrositePath = null): string
+    {
+        $micrositePath = trim($micrositePath ?? '', '/');
+        return $micrositePath === ''
+            ? $configDir . self::REDIRECTS
+            : $configDir . '/' . $micrositePath . self::REDIRECTS;
+    }
 
     public function __construct(
         private readonly RuleLoader $ruleLoader,
@@ -49,12 +63,9 @@ class RedirectCacheBuilder
     {
         $this->rootRegistry->register($channel->anchor, $channel->baseDir);
 
-        $sourceDir = $channel->configDir . self::REDIRECTS;
         $built = 0;
-        foreach ($this->micrositePaths($channel->anchor, $sourceDir) as $micrositePath) {
-            $dir = $micrositePath === null
-                ? $sourceDir
-                : $sourceDir . $micrositePath;
+        foreach ($this->micrositePaths($channel->anchor, $channel->configDir) as $micrositePath) {
+            $dir = self::sourceDir($channel->configDir, $micrositePath);
             $cacheDir = $this->cacheStore->directory($channel->anchor, $micrositePath);
 
             $hasCache = $this->cacheStore->currentVersion($cacheDir) !== null;
@@ -102,11 +113,14 @@ class RedirectCacheBuilder
      *
      * @return list<string|null>
      */
-    private function micrositePaths(string $anchor, string $sourceDir): array
+    private function micrositePaths(string $anchor, string $configDir): array
     {
         $paths = [];
-        foreach ($this->findDirectories($sourceDir, 'php') as $relative) {
-            $paths[$relative] = true;
+        $suffix = self::REDIRECTS;
+        foreach ($this->findDirectories($configDir, 'php') as $relative) {
+            if (str_ends_with('/' . $relative, $suffix)) {
+                $paths[substr($relative, 0, -strlen($suffix))] = true;
+            }
         }
         $cacheRoot = $this->cacheStore->directory($anchor);
         foreach ($this->findDirectories($cacheRoot, CacheStore::POINTER) as $relative) {
