@@ -48,3 +48,19 @@ $match = $redirectMatcher->matchRequest($request); // ?RedirectMatch
 ```
 
 The microsite is taken from the server variable `ATOOLO_MICROSITE_PATH`.
+
+## Building the cache
+
+The cache of a channel is rebuilt
+
+- by the worker when the CMS reports a changed file `configs/redirects/…`
+  (publication type `CONFIG`, path `/redirects/…`) and when a worker starts;
+- by the deployment (`deployment:deploy`, `feds:warm-up`,
+  `/api/admin/warm-up`) if `atoolo/deployment-bundle` with
+  `ContextAwareDeploymentExecutable` is installed. The context key
+  `resource_root` names the roots to build, otherwise the known ones are used;
+- by `cache:clear` / `cache:warmup`;
+- by hand: `bin/console redirect:cache:build [--root=<RESOURCE_ROOT>]`.
+
+The known roots are remembered in `var/redirects/roots.json`. Old versions of
+the compiled file are deleted after `keep_versions_seconds` (default 3600).
