@@ -15,3 +15,19 @@ services:
   Atoolo\Redirect\Service\RedirectMatcher:
     arguments:
       $resourceChannel: '@atoolo_resource.resource_channel'
+
+  Atoolo\Redirect\Cache\RootRegistry:
+    arguments:
+      $cacheDir: '%atoolo_redirect.cache_dir%'
+
+  Atoolo\Redirect\Cache\RedirectCacheBuilder: ~
+
+  Atoolo\Redirect\Cache\RedirectCacheWarmer: ~
+
+  Atoolo\Redirect\Change\RedirectChangeHandler:
+    tags:
+      - { name: 'atoolo_resource.resource_change_handler' }
+
+  Atoolo\Redirect\Event\BuildCacheOnWorkerStart: ~
+
+  Atoolo\Redirect\Console\BuildCacheCommand: ~

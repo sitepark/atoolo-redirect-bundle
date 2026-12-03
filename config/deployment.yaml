@@ -1,0 +1,10 @@
+# Only imported if atoolo/deployment-bundle with ContextAwareDeploymentExecutable is installed.
+services:
+
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  Atoolo\Redirect\Deployment\RedirectDeploymentExecutable:
+    tags:
+      - { name: 'atoolo_deployment.deploy_executor' }

@@ -59,7 +59,8 @@ class CacheStore
      */
     public function currentVersion(string $dir): ?string
     {
-        $version = @file_get_contents($dir . '/' . self::POINTER);
+        $pointer = $dir . '/' . self::POINTER;
+        $version = is_file($pointer) ? @file_get_contents($pointer) : false;
         if ($version === false || preg_match(self::VERSION, $version) !== 1) {
             return null;
         }
@@ -77,6 +78,32 @@ class CacheStore
         }
         $routes = include $dir . '/' . $version;
         return is_array($routes) ? $routes : null;
+    }
+
+    /**
+     * Removes versions that are not the current one and older than the grace
+     * period, so that a reader that has just read the old pointer still finds
+     * its file.
+     *
+     * @return int the number of removed files
+     */
+    public function cleanup(string $dir, int $graceSeconds): int
+    {
+        $current = $this->currentVersion($dir);
+        $removed = 0;
+        foreach (glob($dir . '/matcher.*') ?: [] as $file) {
+            if (basename($file) === $current) {
+                continue;
+            }
+            $mtime = @filemtime($file);
+            if ($mtime !== false && $mtime > time() - $graceSeconds) {
+                continue;
+            }
+            if (@unlink($file)) {
+                $removed++;
+            }
+        }
+        return $removed;
     }
 
     private function atomicWrite(string $file, string $content): void
