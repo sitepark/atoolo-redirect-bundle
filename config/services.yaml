@@ -1,0 +1,17 @@
+services:
+
+  _defaults:
+    autowire: true
+    autoconfigure: true
+
+  Atoolo\Redirect\Rule\RuleLoader: ~
+
+  Atoolo\Redirect\Compiler\RuleCompiler: ~
+
+  Atoolo\Redirect\Cache\CacheStore:
+    arguments:
+      $cacheDir: '%atoolo_redirect.cache_dir%'
+
+  Atoolo\Redirect\Service\RedirectMatcher:
+    arguments:
+      $resourceChannel: '@atoolo_resource.resource_channel'
